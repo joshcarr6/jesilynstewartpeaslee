@@ -1,0 +1,22 @@
+# Validates index.html on every push and pull request, so a broken tag,
+# a duplicate id, an image without alt text or bad nesting fails the check
+# before it goes live. Rules are html-validate's "recommended" set with five
+# style-only rules turned off (see .htmlvalidate.json); the page passes them
+# all today, so any new error is new breakage.
+name: HTML validate
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npx --yes html-validate@11.24.0 index.html
